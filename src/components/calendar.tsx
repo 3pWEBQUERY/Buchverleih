@@ -184,9 +184,9 @@ export function CalendarView({
             </div>
           )}
 
-          {/* Datumsleiste: Montage */}
-          {!compact && mondays.map((w) => (
-            <span key={w.day} aria-hidden className="absolute text-caption text-muted tnum -translate-x-1/2" style={{ left: `${w.left}%`, top: top + trackH + 4 + selH }}>
+          {/* Datumsleiste: Montage – eingepasst (fit) wird es auf dem Handy eng, dort nur jeder zweite */}
+          {!compact && mondays.map((w, i) => (
+            <span key={w.day} aria-hidden className={cx("absolute text-caption text-muted tnum -translate-x-1/2", fit && i % 2 === 1 && "max-sm:hidden")} style={{ left: `${w.left}%`, top: top + trackH + 4 + selH }}>
               {Number(w.day.slice(8))}{l === "de" ? "." : ""}
             </span>
           ))}

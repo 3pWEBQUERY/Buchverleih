@@ -485,10 +485,157 @@ html[data-ceremony] .stamp { animation: stamp var(--dur-slow) var(--ease-spring-
 .spine { transition: transform var(--dur-base) var(--ease-spring-curve); transform-origin: bottom center; }
 .spine:hover, .spine:focus-visible { transform: translateY(-8px); }
 
-/* Startseite: Kopf geht nahtlos in die dunkle Bühne über */
-body:has(.landing-stage) .public-header { background: color-mix(in srgb, var(--night) 92%, transparent); color: var(--night-ink); border-color: var(--night-line); }
-body:has(.landing-stage) .public-header a[href="/anmelden"] { background: var(--night-ink); color: var(--night); }
-body:has(.landing-stage) .public-header a:not([href="/anmelden"]):hover { background: var(--night-2); }
+/* ============================================================ Startseite (abgemeldet) – Anfang */
+/*
+ * Scroll-Seite. Fotografie und Film tragen die Stimmung, die Bedienung bleibt flach: keine Schatten,
+ * keine Verläufe – Text auf Bild steht auf einem gleichmässigen Schleier.
+ * Alles Scroll-Gebundene hängt an animation-timeline (scroll/view) und steht deshalb in
+ * @supports + «no-preference». Ohne Unterstützung und bei «weniger Bewegung» steht die Seite still,
+ * bleibt vollständig lesbar und bedienbar. Animiert werden nur transform, opacity und clip-path.
+ */
+.lp { --lp-head: 4rem; --lp-pad: 1rem; --lp-dark: #0d0c0b; --lp-scrim: rgb(13 12 11 / 0.5);
+  margin-top: calc(-2.5rem - var(--lp-head)); margin-bottom: -2.5rem; }
+@media (min-width: 768px) { .lp { --lp-pad: 2.5rem; margin-top: calc(-4rem - var(--lp-head)); margin-bottom: -4rem; } }
+html:has(.lp) { scroll-behavior: smooth; }
+.lp picture { display: contents; }
+
+/* Kopfzeile: dunkel wie die Bühne */
+body:has(.lp-stage) .public-header { background: color-mix(in srgb, var(--night) 92%, transparent); color: var(--night-ink); border-color: var(--night-line); --focus: var(--night-ink); }
+body:has(.lp-stage) .public-header a[href="/anmelden"] { background: var(--night-ink); color: var(--night); }
+body:has(.lp-stage) .public-header a:not([href="/anmelden"]):hover { background: var(--night-2); }
+body:has(.lp-stage) .public-header [role="radio"][aria-checked="false"] { color: var(--night-muted); }
+body:has(.lp-stage) .public-header [role="radio"][aria-checked="false"]:hover { color: var(--night-ink); }
+
+/* Bild- und Filmflächen: Standbild zuerst (LCP), der Film blendet darüber ein, sobald er läuft */
+.lp-poster, .lp-film { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.lp-film { opacity: 0; transition: opacity var(--dur-slow) var(--ease-out-curve); }
+.lp-film[data-on] { opacity: 1; }
+.lp-scrim { position: absolute; inset: 0; z-index: -1; background: var(--lp-scrim); }
+.lp-film-toggle { position: absolute; right: var(--lp-pad); bottom: 1.25rem; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: var(--radius-pill); border: 1px solid color-mix(in srgb, var(--night-ink) 40%, transparent); background: rgb(13 12 11 / 0.5); color: var(--night-ink);
+  transition: background-color var(--dur-fast) var(--ease-out-curve), border-color var(--dur-fast) var(--ease-out-curve); }
+.lp-film-toggle:hover { background: rgb(13 12 11 / 0.8); border-color: var(--night-ink); }
+.lp-on-photo { color: color-mix(in srgb, var(--night-ink) 86%, transparent); }
+
+/* Bühne: ein Bildschirm hoch, der Text steht unten links auf dem dunklen Teil des Bildes */
+.lp-stage { position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: 100svh; padding-top: calc(var(--lp-head) + 2.5rem); background: var(--lp-dark); view-timeline-name: --lp-stage;
+  --fs-hero: clamp(40px, 11.4vw, 64px); }
+.lp-stage .lp-poster, .lp-stage .lp-film { object-position: 64% 50%; }
+.lp-stage .display em, .lp-near .display em { color: color-mix(in srgb, var(--night-ink) 62%, transparent); }
+@media (min-width: 768px) {
+  .lp-stage { --fs-hero: clamp(68px, 7.7vw, 118px); }
+  .lp-stage .lp-poster, .lp-stage .lp-film { object-position: 50% 50%; }
+  .lp-stage h1 em { display: block; }
+}
+/* Hochformat: der Text steht hier über dem hellen Teil des Regals – der Schleier wird dichter */
+@media (max-aspect-ratio: 1/1) { .lp-stage { --lp-scrim: rgb(13 12 11 / 0.62); } }
+/* Tablet im Hochformat: das Querformat-Motiv so schieben, dass das Buch im Bild bleibt */
+@media (min-width: 768px) and (max-aspect-ratio: 1/1) { .lp-stage .lp-poster, .lp-stage .lp-film { object-position: 74% 50%; } }
+
+/* Idee: der Satz, der die Seite trägt – gross gesetzt */
+.lp-idea { --fs-display: clamp(28px, 7.6vw, 40px); }
+@media (min-width: 768px) { .lp-idea { --fs-display: clamp(44px, 4.4vw, 66px); } }
+.lp-statement { view-timeline-name: --lp-statement; }
+/* Band der Buchrücken: wandert mit dem Bildlauf, nicht mit der Uhr */
+.lp-band { overflow: clip; }
+.lp-band-row { display: flex; align-items: flex-end; gap: 6px; width: max-content; padding-inline: 8px; }
+
+/* Ablauf: mobil Bild und Text im Wechsel, ab 1024 px zwei Spalten */
+.lp-steps { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 1.75rem; }
+.lp-steps-head { grid-row: 1; margin-bottom: 0.75rem; }
+.lp-shot { position: relative; grid-row: calc(var(--n) * 2); margin: 0; overflow: clip; aspect-ratio: 4 / 5; border-radius: var(--radius-md); background: var(--paper-3); }
+.lp-step { grid-row: calc(var(--n) * 2 + 1); margin-bottom: 2.5rem; }
+.lp-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lp-shot figcaption { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px;
+  border-radius: var(--radius-sm); background: var(--lp-dark); color: #f4f1ea; font-size: var(--fs-meta); font-weight: 500; }
+.lp-rail { display: none; }
+@media (min-width: 1024px) {
+  .lp-steps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(3rem, 7vw, 7rem); row-gap: 5rem; align-items: center; }
+  .lp-steps-head { grid-column: 1 / -1; margin-bottom: 0; }
+  .lp-step { grid-column: 1; grid-row: calc(var(--n) + 1); margin-bottom: 0; padding-left: 2.5rem; }
+  .lp-shot { grid-column: 2; grid-row: calc(var(--n) + 1); }
+  .lp-rail { display: block; position: relative; grid-column: 1; grid-row: 2 / 6; justify-self: start; align-self: stretch; width: 2px; border-radius: 1px; background: var(--line); view-timeline-name: --lp-rail; }
+  .lp-rail-fill { display: none; position: absolute; inset: 0; border-radius: 1px; background: var(--ink); transform-origin: top; }
+}
+
+/* Nachbarschaft: der Film steht frei und bleibt stehen, das Blatt mit Titel und Postleitzahl schiebt sich darüber (sticky, überall) */
+.lp-near { position: relative; background: var(--lp-dark); view-timeline-name: --lp-near; --fs-hero: clamp(38px, 10.4vw, 60px); }
+@media (min-width: 768px) { .lp-near { --fs-hero: clamp(56px, 6vw, 96px); } }
+.lp-near-pin { position: sticky; top: 0; isolation: isolate; overflow: clip; height: 78svh; }
+@media (min-width: 768px) { .lp-near-pin { height: 100svh; } }
+.lp-near-pin .lp-film-toggle { top: calc(var(--lp-head) + 1.25rem); bottom: auto; }
+.lp-near-sheet { position: relative; z-index: 1; scroll-margin-top: var(--lp-head); background: var(--night); border-top: 1px solid var(--night-line); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+
+/* Abschluss: ein Regal mit einer Lücke – das eigene Buch setzt sich hinein */
+.lp-shelf { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 240px; overflow-x: clip; view-timeline-name: --lp-shelf; }
+.lp-shelf > * { flex: none; }
+.lp-own { position: relative; display: block; width: 56px; height: 232px; border-radius: var(--radius-xs); background: var(--accent); color: var(--accent-ink); transform-origin: bottom center; }
+.lp-own::before { content: ""; position: absolute; inset-inline: 0; top: 14px; height: 3px; background: currentColor; opacity: 0.6; }
+.lp-own > span { position: absolute; inset: 0; display: flex; align-items: center; padding-inline: 14px 30px; writing-mode: vertical-rl; transform: rotate(180deg);
+  font-family: var(--font-serif); font-size: var(--fs-lead); white-space: nowrap; }
+
+.lp-progress { display: none; }
+
+@supports (animation-timeline: view()) and (timeline-scope: --lp) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Lesefortschritt: eine helle Linie über der dunklen Kopfzeile */
+    .lp-progress { display: block; position: fixed; inset: 0 0 auto 0; z-index: 40; height: 2px; background: var(--night-ink); transform-origin: left; pointer-events: none;
+      animation: grow-x linear both; animation-timeline: scroll(root block); }
+
+    /* Kopfzeile liegt zuerst frei über dem Film und bekommt ihre Fläche nach den ersten Pixeln */
+    body:has(.lp-stage) .public-header { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    body:has(.lp-stage) .public-header::before { content: ""; position: absolute; inset: 0 0 -1px 0; z-index: -1; background: color-mix(in srgb, var(--night) 94%, transparent); border-bottom: 1px solid var(--night-line);
+      animation: fade-in linear both; animation-timeline: scroll(root block); animation-range: 24px 200px; }
+
+    /* Bühne verlässt den Bildschirm: Bild bleibt zurück (Parallaxe), Text löst sich */
+    .lp-stage .lp-poster, .lp-stage .lp-film { animation: lp-stay linear both; animation-timeline: --lp-stage; animation-range: exit 0% exit 100%; }
+    .lp-stage-copy { animation: lp-leave linear both; animation-timeline: --lp-stage; animation-range: exit 0% exit 62%; }
+
+    /* Der Satz füllt sich Wort für Wort mit Tinte */
+    .lp-word { animation: lp-ink linear both; animation-timeline: --lp-statement; animation-range: cover calc(14% + var(--w) * 32%) cover calc(22% + var(--w) * 32%); }
+    .lp-band-row { animation: lp-drift linear both; animation-timeline: view(block); animation-range: cover; }
+
+    /* Bilder im Fluss (mobil, Kreise): das Motiv wandert langsamer als sein Rahmen */
+    .lp-parallax img { animation: lp-parallax linear both; animation-timeline: view(block); animation-range: cover; }
+
+    /* Nachbarschaft: das Bild öffnet sich zur vollen Breite, der Titel steigt mit dem Blatt auf */
+    .lp-near-pin .lp-poster, .lp-near-pin .lp-film { animation: lp-open linear both; animation-timeline: --lp-near; animation-range: entry 0% entry 100%; }
+    .lp-near-copy { animation: rise linear both; animation-timeline: view(block); animation-range: entry 0% entry 90%; }
+
+    /* Das eigene Buch setzt sich in die Lücke */
+    .lp-own { animation: lp-drop linear both; animation-timeline: --lp-shelf; animation-range: entry 10% entry calc(100% + 120px); }
+  }
+}
+
+/* Ablauf als Scrollytelling: ab 1024 px bleibt das Bild stehen, jeder Schritt zieht sein Bild auf */
+@supports (animation-timeline: view()) and (timeline-scope: --lp) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    .lp-steps { --lp-shot-h: min(calc(100svh - var(--lp-head) - 6rem), 800px); timeline-scope: --lp-s2, --lp-s3, --lp-s4; grid-template-rows: auto repeat(4, auto); row-gap: 0; align-items: stretch; }
+    .lp-steps-head { grid-column: 1; align-self: start; padding-top: 2rem; }
+    .lp-step { min-height: 84svh; display: flex; flex-direction: column; justify-content: center; }
+    .lp-step:nth-of-type(2) { view-timeline-name: --lp-s2; }
+    .lp-step:nth-of-type(3) { view-timeline-name: --lp-s3; }
+    .lp-step:nth-of-type(4) { view-timeline-name: --lp-s4; }
+    .lp-shot { grid-row: 1 / 6; align-self: start; position: sticky; top: calc(var(--lp-head) + (100svh - var(--lp-head) - var(--lp-shot-h)) / 2); height: var(--lp-shot-h); aspect-ratio: auto; }
+    .lp-shot.lp-parallax img { animation: none; }
+    .lp-shot:nth-of-type(n + 2) { animation: lp-wipe linear both; animation-range: entry 12% entry 96%; }
+    .lp-shot:nth-of-type(2) { animation-timeline: --lp-s2; }
+    .lp-shot:nth-of-type(3) { animation-timeline: --lp-s3; }
+    .lp-shot:nth-of-type(4) { animation-timeline: --lp-s4; }
+    .lp-rail-fill { display: block; animation: grow-y linear both; animation-timeline: --lp-rail; animation-range: entry 50% exit 50%; }
+  }
+}
+
+@keyframes lp-stay { to { transform: translateY(16%) scale(1.04); } }
+@keyframes lp-leave { to { transform: translateY(-40px); opacity: 0; } }
+@keyframes lp-ink { from { opacity: 0.16; } to { opacity: 1; } }
+@keyframes lp-drift { from { transform: translateX(0); } to { transform: translateX(-24%); } }
+@keyframes lp-parallax { from { transform: translateY(-6%) scale(1.14); } to { transform: translateY(6%) scale(1.14); } }
+@keyframes lp-wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes lp-open { from { clip-path: inset(15% 9% 15% 9% round 12px); } to { clip-path: inset(0 0 0 0 round 0px); } }
+@keyframes lp-drop { from { transform: translateY(-62%) rotate(-5deg); opacity: 0; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
+/* ============================================================= Startseite (abgemeldet) – Ende */
 
 /* ----------------------------------------------------------- Logo: hell/dunkel */
 .logo-dark { display: none; }

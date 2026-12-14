@@ -127,6 +127,32 @@ Die acht Signatur-Momente – genau diese, nicht mehr:
 Zugänglichkeit: `npm run a11y` prüft mit axe Start, Suche, Exemplar, Vorgang, Kreis und Einstellungen in hell/dunkel
 und 390/1440 px gegen eine laufende Instanz mit Beispieldaten (CI-Job `a11y`).
 
+### Startseite (abgemeldet)
+
+`src/app/(main)/landing.tsx` ist eine Scroll-Seite in sechs Abschnitten: Bühne (Film), Idee, Ablauf in vier Schritten,
+Nachbarschaft (Film und Postleitzahl-Suche), Vertrauen, Abschluss. Zahlen und Buchtitel kommen aus der Datenbank,
+Kalender, Code und Status sind die echten Bausteine der App.
+
+- **Scroll-Effekte** stehen in `globals.css` (Abschnitt «Startseite») und hängen ausschliesslich an
+  `animation-timeline` (`scroll()`/`view()`): Lesefortschritt, der Satz, der sich Wort für Wort mit Tinte füllt, die
+  Bildfolge der vier Schritte (das Bild bleibt stehen, jeder Schritt zieht seines auf), der Film, der sich zur vollen
+  Breite öffnet, das Blatt, das sich darüber schiebt. Sie folgen dem Bildlauf, nicht der Uhr, und zählen deshalb nicht
+  zu den Signatur-Momenten. Alles liegt in `@supports` und `prefers-reduced-motion: no-preference`: ohne Unterstützung
+  und bei «weniger Bewegung» steht die Seite still und bleibt vollständig lesbar. Es gelten dieselben Regeln wie
+  überall (nur `transform`, `opacity`, `clip-path`; keine Schatten, keine Verläufe – Text auf Bild steht auf einem
+  gleichmässigen Schleier, sonst bleibt das Bild frei).
+- **Film** (`landing-film.tsx`): Das Standbild steht im HTML, der Film wird erst im Browser angehängt, läuft stumm und
+  nur im Sichtbereich, genau einmal, und bleibt auf dem letzten Bild stehen. Ein Knopf hält ihn an. Bei «weniger
+  Bewegung» und im Datensparmodus bleibt es beim Standbild. Handys im Hochformat bekommen eigene Hochformat-Motive.
+- **Medien** liegen versioniert unter `public/landing/v1` (AVIF und JPEG in mehreren Breiten, H.264 ohne Ton) und werden
+  ein Jahr lang zwischengespeichert (`next.config.ts`). Sie sind mit KI erzeugt (Standbilder: Nano Banana 3, Filme:
+  Happy Wan, beides über Higgsfield) und auf der Seite als Symbolbilder ausgewiesen. Leitmotiv ist ein zinnoberrotes
+  Leinenbuch ohne Titel; zu sehen sind Hände und Orte, keine erkennbaren Personen, keine Marken, keine erfundenen
+  Mitglieder oder Stimmen.
+- **Neue Motive:** Originale in einen Ordner legen (Namen siehe Skript) und
+  `node scripts/landing-media.mjs <Quellordner> v2` ausführen (braucht `ffmpeg`), danach `MEDIA` in `landing.tsx` auf
+  die neue Version stellen. Die Originale gehören nicht ins Repository.
+
 ## Gemeinschaft
 
 Kreise haben neben Regal und Regeln einen Ort, an dem etwas passiert – ohne Follower, Direktnachrichten,
