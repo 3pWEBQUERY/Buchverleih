@@ -15,7 +15,6 @@ const ALLOW: Record<string, string> = {
   "components/spine.tsx": "Buchrücken: Masse aus dem Titel abgeleitet",
   "components/loan/handover-code.tsx": "QR-Ansicht: feste helle Werte und Sekundentakt der Restzeit",
   "app/opengraph-image.tsx": "Vorschaubild: wird ausserhalb des Browsers gezeichnet",
-  "app/(main)/landing.tsx": "Miniatur-Cover in der Illustration (6.5 px im verkleinerten Buch)",
 };
 
 const RULES: [name: string, re: RegExp, hint: string][] = [
