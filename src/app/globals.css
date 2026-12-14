@@ -534,9 +534,10 @@ html[data-ceremony] .stamp { animation: stamp var(--dur-slow) var(--ease-spring-
  * @supports + «no-preference». Ohne Unterstützung und bei «weniger Bewegung» steht die Seite still,
  * bleibt vollständig lesbar und bedienbar. Animiert werden nur transform, opacity und clip-path.
  */
+/* Die Bühne beginnt unter der Kopfzeile ganz oben: Innenabstand von <main>, Höhe der Kopfzeile und deren 1 px Trennlinie */
 .lp { --lp-head: 4rem; --lp-pad: 1rem; --lp-dark: #0d0c0b; --lp-scrim: rgb(13 12 11 / 0.5);
-  margin-top: calc(-2.5rem - var(--lp-head)); margin-bottom: -2.5rem; }
-@media (min-width: 768px) { .lp { --lp-pad: 2.5rem; margin-top: calc(-4rem - var(--lp-head)); margin-bottom: -4rem; } }
+  margin-top: calc(-2.5rem - var(--lp-head) - 1px); margin-bottom: -2.5rem; }
+@media (min-width: 768px) { .lp { --lp-pad: 2.5rem; margin-top: calc(-4rem - var(--lp-head) - 1px); margin-bottom: -4rem; } }
 html:has(.lp) { scroll-behavior: smooth; }
 .lp picture { display: contents; }
 
