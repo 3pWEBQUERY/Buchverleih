@@ -193,7 +193,7 @@ export function CalendarView({
                   style={{ "--i": order, top: top + 2, height: trackH - 4, left: `${pct(b.start)}%`, width: `${Math.max(0.6, span(b.start, bEnd))}%`, ...(b.kind === "block" ? { backgroundImage: HATCH } : {}) } as React.CSSProperties}
                   title={`${label}: ${range}${b.status ? ` · ${labels(l).statusLabel[b.status]}` : ""}`}>
                   <span className="font-medium flex-none max-w-full truncate">{label}</span>
-                  {!compact && b.end && <span className="opacity-75 min-w-0 truncate tnum hidden md:inline">{range}</span>}
+                  {!compact && b.end && <span className="opacity-90 min-w-0 truncate tnum hidden md:inline">{range}</span>}
                 </div>
                 {bufEnd && b.bufferDays > 0 && (
                   <span aria-hidden className="absolute rounded-r-xs" title={`${t.buffer} ${t.days(b.bufferDays)}`}
