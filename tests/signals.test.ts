@@ -18,6 +18,10 @@ describe("Mehrfachkonten", () => {
     const rel = await relatedAccounts(a.id);
     expect(rel.map((r) => [r.first_name, r.device, r.ip])).toEqual([["Ben", true, false], ["Cara", false, true]]);
     const raw = await sql<{ hash: string }[]>`select hash from account_signals`;
-    expect(raw.every((r) => /^[0-9a-f]{64}$/.test(r.hash) && !r.hash.includes("203"))).toBe(true);
+    expect(raw.every((r) => /^[0-9a-f]{64}$/.test(r.hash))).toBe(true);
+    // Klartext: Adressen und Gerätekennungen stehen in keiner Spalte. Nicht auf Ziffernfolgen wie «203» prüfen:
+    // Das Salz ist je Datenbank zufällig, und in rund 6 % der Fälle enthält ein Hash sie zufällig.
+    const dump = JSON.stringify(await sql`select * from account_signals`);
+    for (const plain of ["203.0.113.5", "198.51.100.7", "geraet-"]) expect(dump).not.toContain(plain);
   });
 });
