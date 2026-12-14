@@ -122,18 +122,18 @@ export function LoginForm({ next, mailEnabled }: { next: string | null; mailEnab
           )}
         </form>
       )}
-      <div className="flex items-center gap-4 my-7 text-meta text-muted">
+      <div className="auth-or flex items-center gap-4 my-7 text-meta text-muted">
         <span className="h-px flex-1 bg-line" /> {a.or} <span className="h-px flex-1 bg-line" />
       </div>
       <Button variant="secondary" size="lg" className="w-full" onClick={passkey}>
         <IconKey /> {a.passkey}
       </Button>
-      <ul className="mt-8 flex flex-wrap gap-2 text-meta text-ink-2">
+      <ul className="auth-chips mt-8 flex flex-wrap gap-2 text-meta text-ink-2">
         {a.chips.map((t) => (
           <li key={t} className="rounded-sm bg-paper-2 px-3 py-2 flex items-center gap-1.5 whitespace-nowrap"><IconCheck width={14} height={14} className="text-ok flex-none" />{t}</li>
         ))}
       </ul>
-      <p className="text-meta text-muted mt-5 leading-relaxed">{a.consent[0]}<a href="/nutzungsbedingungen" className="text-accent-hover hover:underline underline-offset-4">{a.consent[1]}</a>{a.consent[2]}<a href="/regeln" className="text-accent-hover hover:underline underline-offset-4">{a.consent[3]}</a>{a.consent[4]}</p>
+      <p className="auth-consent text-meta text-muted mt-5 leading-relaxed">{a.consent[0]}<a href="/nutzungsbedingungen" className="text-accent-hover hover:underline underline-offset-4">{a.consent[1]}</a>{a.consent[2]}<a href="/regeln" className="text-accent-hover hover:underline underline-offset-4">{a.consent[3]}</a>{a.consent[4]}</p>
     </div>
   );
 }

@@ -157,6 +157,15 @@ Kalender, Code und Status sind die echten Bausteine der App.
   `node scripts/landing-media.mjs <Quellordner> v2` ausführen (braucht `ffmpeg`), danach `MEDIA` in `landing.tsx` auf
   die neue Version stellen. Die Originale gehören nicht ins Repository.
 
+### Anmelden
+
+`/anmelden` und `/anmelden/link` haben keine Fusszeile und füllen genau einen Bildschirm (`PublicShell footer={false}`,
+`AuthStage fill`). Die Höhe ist eine Mindesthöhe: Reicht der Platz nicht (sehr niedriges Fenster, Fehlermeldung), wächst
+die Seite, statt Inhalt abzuschneiden. Damit das selten nötig ist, verdichtet sich der Inhalt mit der Fensterhöhe
+(`.auth-fill` in `globals.css`): unter 860 px entfallen die Erklärung und die drei Schritte, unter 700 px das Regal.
+Unter 1024 px Breite steht nur das Formular. Datenschutz und Impressum stehen unter dem Formular, auf dem Handy auch die
+Sprachwahl. `/willkommen` nutzt dieselbe Bühne unverändert mit Fusszeile.
+
 ## Gemeinschaft
 
 Kreise haben neben Regal und Regeln einen Ort, an dem etwas passiert – ohne Follower, Direktnachrichten,

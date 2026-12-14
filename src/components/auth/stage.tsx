@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { getLocale } from "@/lib/i18n/server";
+import Link from "next/link";
 import { PUBLIC } from "@/lib/i18n/messages/public";
+import { SHELL } from "@/lib/i18n/messages/shell";
+import { LanguageSwitch } from "@/components/language-switch";
 import { sql } from "@/lib/db";
 import { BookRow, type BookRowItem } from "@/components/regal/book-row";
 import { cx } from "@/components/ui";
@@ -9,6 +12,10 @@ import { cx } from "@/components/ui";
  * Geteilte Bühne für Anmelden und Einrichten.
  * Desktop: links eine helle Fläche mit Titel, drei Schritten, Zahlen und einem Regal mit echten Covern,
  * rechts das Formular. Mobil: zuerst das Formular, darunter Schritte und Regal.
+ *
+ * `fill` (Anmelden, ohne Fusszeile): Die Bühne füllt genau einen Bildschirm. Unter 1024 px steht nur das
+ * Formular; Datenschutz, Impressum und die Sprachwahl rücken unter das Formular. Die Abstufung nach
+ * Fensterhöhe steht in globals.css (.auth-fill).
  */
 
 // Zierreihe, solange die Region noch wenig Bestand hat (dekorativ, Cover aus Titel und Autor)
@@ -49,24 +56,25 @@ async function stageData(): Promise<{ books: BookRowItem[]; copies: number; memb
   }
 }
 
-export async function AuthStage({ eyebrow, title, lead, steps, children }: { eyebrow: string; title: ReactNode; lead: ReactNode; steps?: [string, string][]; children: ReactNode }) {
+export async function AuthStage({ eyebrow, title, lead, steps, fill = false, children }: { eyebrow: string; title: ReactNode; lead: ReactNode; steps?: [string, string][]; fill?: boolean; children: ReactNode }) {
   const { books, copies, members } = await stageData();
   const l = await getLocale();
   const a = PUBLIC[l].auth;
+  const f = SHELL[l].footer;
   steps ??= l === "de" ? STEPS : a.steps;
 
   return (
-    <div className="full-bleed -mt-10 md:-mt-16 -mb-10 md:-mb-16 flex flex-col lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:min-h-[calc(100dvh-4rem)]">
+    <div className={cx("full-bleed -mt-10 md:-mt-16 -mb-10 md:-mb-16 flex flex-col lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]", fill ? "auth-fill" : "lg:min-h-[calc(100dvh-4rem)]")}>
       {/* ----------------------------------------------------------- Bühne */}
-      <aside className="order-2 lg:order-none bg-paper-2 border-t lg:border-t-0 lg:border-r border-line flex flex-col min-w-0" aria-label="Leihregal">
-        <div className="px-4 md:px-10 xl:px-16 pt-10 lg:pt-16 xl:pt-20 max-w-[760px] stagger">
+      <aside className="auth-aside order-2 lg:order-none bg-paper-2 border-t lg:border-t-0 lg:border-r border-line flex flex-col min-w-0" aria-label="Leihregal">
+        <div className="auth-top px-4 md:px-10 xl:px-16 pt-10 lg:pt-16 xl:pt-20 max-w-[760px] stagger">
           <p className="inline-flex items-center gap-2 h-8 px-3 rounded-sm bg-paper border border-line text-meta font-medium text-ink-2">
             <span className="h-1.5 w-1.5 rounded-full bg-accent live-dot" /> {eyebrow}
           </p>
           <p className="display text-display mt-6">{title}</p>
           <p className="mt-4 text-ink-2 text-body-lg leading-relaxed max-w-lg">{lead}</p>
 
-          <ol className={cx("mt-8 grid gap-2", steps.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3")}>
+          <ol className={cx("auth-steps mt-8 grid gap-2", steps.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3")}>
             {steps.map(([t, d], i) => (
               <li key={t} className="rounded-md bg-paper border border-line p-4">
                 <span className="text-caption tnum text-accent-hover font-medium">0{i + 1}</span>
@@ -87,7 +95,7 @@ export async function AuthStage({ eyebrow, title, lead, steps, children }: { eye
         </div>
 
         {books.length > 0 && (
-          <div className="mt-auto px-4 md:px-10 xl:px-16 pt-10 pb-10 lg:pb-14">
+          <div className="auth-shelf mt-auto px-4 md:px-10 xl:px-16 pt-10 pb-10 lg:pb-14">
             <div className="surface-night rounded-lg px-5 md:px-6 pt-5 pb-3">
               <p className="text-meta text-night-muted mb-1">{a.inShelves}</p>
               <BookRow l={l} items={books} height={138} label={a.inShelvesAria} />
@@ -97,8 +105,18 @@ export async function AuthStage({ eyebrow, title, lead, steps, children }: { eye
       </aside>
 
       {/* ---------------------------------------------------------------- Formular */}
-      <div className="order-1 lg:order-none px-4 md:px-10 pt-9 pb-12 lg:py-16 flex lg:items-center justify-center">
-        <div className="w-full max-w-[420px]">{children}</div>
+      <div className="auth-form order-1 lg:order-none px-4 md:px-10 pt-9 pb-12 lg:py-16 flex lg:items-center justify-center">
+        <div className="w-full max-w-[420px]">
+          {children}
+          {fill && (
+            <nav aria-label={f.legal} className="auth-legal mt-3 -ml-2 flex flex-wrap items-center gap-x-1 text-meta text-muted">
+              <Link href="/datenschutz" className="inline-flex items-center h-8 px-2 rounded-sm hover:text-ink">{f.privacy}</Link>
+              <Link href="/impressum" className="inline-flex items-center h-8 px-2 rounded-sm hover:text-ink">{f.imprint}</Link>
+              {/* Unter 640 px hat die Kopfzeile keine Sprachwahl, bisher stand sie in der Fusszeile */}
+              <LanguageSwitch className="sm:hidden ml-auto" />
+            </nav>
+          )}
+        </div>
       </div>
     </div>
   );
