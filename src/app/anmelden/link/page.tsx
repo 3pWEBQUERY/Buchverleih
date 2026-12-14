@@ -14,7 +14,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   const next = safeNext(rawNext) || null;
   const t = ONBOARDING[await getLocale()].link;
   return (
-    <AuthStage eyebrow={t.eyebrow} title={<>{t.heading[0]}<em>{t.heading[1]}</em></>} lead={t.lead}>
+    <AuthStage fill eyebrow={t.eyebrow} title={<>{t.heading[0]}<em>{t.heading[1]}</em></>} lead={t.lead}>
       <AuthHead eyebrow={t.headEyebrow} title={<>{t.headTitle[0]}<em>{t.headTitle[1]}</em></>} />
       <VerifyLink token={token ?? ""} next={next ?? null} app={app === "1"} />
     </AuthStage>

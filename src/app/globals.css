@@ -679,6 +679,61 @@ body:has(.lp-stage) .public-header [role="radio"][aria-checked="false"]:hover { 
 @keyframes lp-drop { from { transform: translateY(-62%) rotate(-5deg); opacity: 0; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
 /* ============================================================= Startseite (abgemeldet) – Ende */
 
+/* ============================================================ Anmelden: genau ein Bildschirm */
+/*
+ * Ohne Fusszeile füllt die Bühne den Bildschirm unter der Kopfzeile (64 px + 1 px Trennlinie).
+ * min-height statt height: Reicht der Platz nicht (sehr niedriges Fenster, Fehlermeldung), wächst
+ * die Seite, statt Inhalt abzuschneiden. Damit das selten nötig ist, verdichtet sich der Inhalt
+ * mit der Fensterhöhe.
+ */
+.auth-fill { min-height: calc(100dvh - 4rem - 1px); }
+.auth-fill .auth-form { flex: 1; align-items: center; }
+.auth-fill .auth-head { margin-bottom: 1.5rem; }
+.auth-fill .auth-or { margin-block: 1.25rem; }
+.auth-fill .auth-chips { margin-top: 1.5rem; }
+.auth-fill .auth-consent { margin-top: 1rem; }
+/* Schmal: nur das Formular – Schritte und Regal zeigt die Startseite */
+@media (max-width: 1023px) {
+  .auth-fill .auth-aside { display: none; }
+  .auth-fill .auth-form { padding-block: 1.25rem 1rem; }
+  /* drei Marken in einer Zeile, auch bei 390 px */
+  .auth-fill .auth-chips { gap: 0.375rem; }
+  .auth-fill .auth-chips > li { padding-inline: 0.625rem; }
+}
+@media (min-width: 1024px) {
+  .auth-fill .auth-top { padding-top: clamp(1.75rem, 5.5vh, 5rem); }
+  .auth-fill .auth-shelf { padding-block: 1.5rem clamp(1.5rem, 4.5vh, 3.5rem); }
+  .auth-fill .auth-form { padding-block: clamp(1rem, 2.5vh, 4rem); }
+  /* Kostenlos, ohne Kaution, ab 16: steht links in der Bühne und im Satz darunter */
+  .auth-fill .auth-chips { display: none; }
+}
+/* Niedrige Fenster: zuerst die Erklärung, dann die drei Schritte, zuletzt das Regal */
+@media (max-height: 859px) {
+  .auth-fill .auth-head-text, .auth-fill .auth-steps { display: none; }
+}
+@media (min-width: 1024px) and (max-height: 859px) {
+  .auth-fill .auth-form { padding-block: 0.75rem; }
+}
+@media (max-height: 779px) {
+  .auth-fill .auth-head { --fs-display: 32px; margin-bottom: 1rem; }
+  .auth-fill .auth-or { margin-block: 0.5rem; }
+  .auth-fill .auth-consent { margin-top: 0.75rem; }
+  .auth-fill .auth-legal { margin-top: 0; }
+}
+@media (min-width: 1024px) and (max-height: 779px) {
+  .auth-fill .auth-form { padding-block: 0.5rem; }
+}
+@media (max-height: 699px) {
+  .auth-fill .auth-head { --fs-display: 26px; margin-bottom: 0.75rem; }
+  .auth-fill .auth-or { margin-block: 0.5rem; }
+  .auth-fill .auth-consent { margin-top: 0.5rem; }
+  .auth-fill .auth-legal { margin-top: 0; }
+  .auth-fill .auth-form { padding-block: 0.5rem; }
+  .auth-fill .auth-shelf { display: none; }
+  .auth-fill .auth-aside { justify-content: center; }
+  .auth-fill .auth-top { padding-block: 1.5rem; }
+}
+
 /* Fokusring auf dunklen Flächen: hell statt dunkel, sonst unsichtbar */
 .surface-night { --focus: var(--night-ink); }
 

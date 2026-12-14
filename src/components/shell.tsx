@@ -118,7 +118,8 @@ export async function AppShell({ user, unread, children }: { user: SessionUser; 
   );
 }
 
-export async function PublicShell({ children }: { children: React.ReactNode }) {
+/** `footer={false}`: Seiten, die genau einen Bildschirm füllen (Anmelden) – dort stehen die rechtlichen Links im Inhalt. */
+export async function PublicShell({ children, footer = true }: { children: React.ReactNode; footer?: boolean }) {
   const [l, signedIn] = await Promise.all([getLocale(), getUser().then(Boolean)]);
   const m = SHELL[l];
   const f = m.footer;
@@ -142,7 +143,7 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main id="inhalt" className="flex-1 w-full max-w-[1320px] mx-auto px-4 md:px-10 py-10 md:py-16"><ViewTransition default="page">{children}</ViewTransition></main>
-      <footer className="surface-night">
+      {footer && <footer className="surface-night">
         <div className="max-w-[1320px] mx-auto px-4 md:px-10 py-14 grid gap-10 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2.5 text-night-ink"><LogoMark onDark size={30} /><span className="text-title-sm font-semibold leading-none tracking-display">Leihregal</span></div>
@@ -157,7 +158,7 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
           <span>{f.beta}</span>
           {f.legalNote && <span>{f.legalNote}</span>}
         </div>
-      </footer>
+      </footer>}
     </div>
   );
 }

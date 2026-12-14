@@ -1,4 +1,5 @@
 import { PublicShell } from "@/components/shell";
 export default function L({ children }: { children: React.ReactNode }) {
-  return <PublicShell>{children}</PublicShell>;
+  // Ohne Fusszeile: die Anmeldung füllt genau einen Bildschirm (AuthStage fill)
+  return <PublicShell footer={false}>{children}</PublicShell>;
 }

@@ -21,8 +21,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   const p = PUBLIC[await getLocale()];
   const a = p.auth;
   return (
-    <AuthStage eyebrow={p.landing.beta} title={<>{a.title[0]}<em>{a.title[1]}</em></>} lead={a.lead}>
-      <AuthHead eyebrow={a.headEyebrow} title={<>{a.headTitle[0]}<em>{a.headTitle[1]}</em></>}>
+    <AuthStage fill eyebrow={p.landing.beta} title={<>{a.title[0]}<em>{a.title[1]}</em></>} lead={a.lead}>
+      <AuthHead title={<>{a.headTitle[0]}<em>{a.headTitle[1]}</em></>}>
         {a.headText}
       </AuthHead>
       <LoginForm next={next ?? null} mailEnabled={Boolean(env.smtpUrl) || env.showCodes} />
